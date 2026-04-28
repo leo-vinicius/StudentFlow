@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../Infrastructure/Infrastructure.csproj" Id="28ee18f3-9e8e-4ef7-ada3-9f77b3f564a5" />
+  <Project Path="Application/Application.csproj" Id="e42fae08-e8c7-487e-acd4-21dc75224fd7" />
+  <Project Path="Domain/Domain.csproj" Id="6e5072f9-a180-4b57-917d-dbca2465891f" />
+  <Project Path="StudentFlowAPI.csproj" />
+</Solution>
