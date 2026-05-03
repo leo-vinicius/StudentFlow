@@ -18,6 +18,8 @@ public class Usuario
     public string SenhaHash { get; private set; } = string.Empty;
     public DateTime DataCriacao { get; private set; }
 
+    private Usuario() { }
+
     private Usuario(Guid id, string nome, string email, string senhaHash)
     {
         Id = id;

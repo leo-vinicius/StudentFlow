@@ -9,6 +9,7 @@ public class Atividade
 
     private readonly List<Anexo> _anexos = [];
     private readonly List<SubAtividade> _subAtividades = [];
+    private readonly List<Lembrete> _lembretes = [];
 
     public Guid Id { get; private set; }
     public Guid UsuarioId { get; private set; }
@@ -17,12 +18,18 @@ public class Atividade
     public DateOnly Data { get; private set; }
     public TimeOnly Hora { get; private set; }
     public PrioridadeAtividade Prioridade { get; private set; }
+    public StatusAtividade Status { get; private set; }
     public DateTime DataCriacao { get; private set; }
+    public DateTime? DataConclusao { get; private set; }
+
     public IReadOnlyList<Anexo> Anexos => _anexos.AsReadOnly();
     public IReadOnlyList<SubAtividade> SubAtividades => _subAtividades.AsReadOnly();
+    public IReadOnlyList<Lembrete> Lembretes => _lembretes.AsReadOnly();
 
     public int TotalSubAtividades => _subAtividades.Count;
     public int SubAtividadesConcluidas => _subAtividades.Count(s => s.Status == StatusSubAtividade.Concluida);
+
+    private Atividade() { }
 
     private Atividade(
         Guid id,
@@ -40,6 +47,7 @@ public class Atividade
         Data = data;
         Hora = hora;
         Prioridade = prioridade;
+        Status = StatusAtividade.Pendente;
         DataCriacao = DateTime.UtcNow;
     }
 
@@ -61,6 +69,57 @@ public class Atividade
             throw new DomainException("O identificador do usuário é inválido.");
 
         return new Atividade(Guid.NewGuid(), usuarioId, titulo.Trim(), descricao.Trim(), data, hora, prioridade);
+    }
+
+    // ── Status (RF6) ──────────────────────────────────────────────────────
+
+    public void IniciarProgresso()
+    {
+        if (Status == StatusAtividade.Concluida)
+            throw new DomainException("Não é possível iniciar uma atividade já concluída.");
+
+        if (Status == StatusAtividade.EmAndamento)
+            throw new DomainException("A atividade já está em andamento.");
+
+        Status = StatusAtividade.EmAndamento;
+    }
+
+    public void Concluir()
+    {
+        if (Status == StatusAtividade.Concluida)
+            throw new DomainException("A atividade já está concluída.");
+
+        Status = StatusAtividade.Concluida;
+        DataConclusao = DateTime.UtcNow;
+    }
+
+    public void Reabrir()
+    {
+        if (Status == StatusAtividade.Pendente)
+            throw new DomainException("A atividade já está pendente.");
+
+        Status = StatusAtividade.Pendente;
+        DataConclusao = null;
+    }
+
+    // ── Lembretes (RF4) ───────────────────────────────────────────────────
+
+    public Lembrete AdicionarLembrete(int diasAntes)
+    {
+        if (_lembretes.Any(l => l.DiasAntes == diasAntes))
+            throw new DomainException($"Já existe um lembrete configurado para {diasAntes} dia(s) antes do prazo.");
+
+        var lembrete = Lembrete.Criar(diasAntes);
+        _lembretes.Add(lembrete);
+        return lembrete;
+    }
+
+    public void RemoverLembrete(Guid lembreteId)
+    {
+        var lembrete = _lembretes.FirstOrDefault(l => l.Id == lembreteId)
+            ?? throw new NotFoundException($"Lembrete '{lembreteId}' não encontrado nesta atividade.");
+
+        _lembretes.Remove(lembrete);
     }
 
     // ── Anexos ────────────────────────────────────────────────────────────
@@ -112,7 +171,6 @@ public class Atividade
 
         _subAtividades.Remove(sub);
 
-        // Reordena as demais para não deixar lacunas
         for (var i = 0; i < _subAtividades.Count; i++)
             _subAtividades[i].ReordenarPara(i + 1);
     }

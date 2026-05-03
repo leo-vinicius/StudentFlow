@@ -14,6 +14,8 @@ public class Anexo
     public long? TamanhoBytes { get; private set; }
     public DateTime DataAnexo { get; private set; }
 
+    private Anexo() { }
+
     private Anexo(
         Guid id,
         string nome,

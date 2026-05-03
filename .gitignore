@@ -484,6 +484,11 @@ $RECYCLE.BIN/
 # Arquivos de upload de usuários
 uploads/
 
+# Banco de dados SQLite (gerado em runtime)
+*.db
+*.db-shm
+*.db-wal
+
 # Arquivos temporários do Visual Studio
 *.Backup.tmp
 *.user

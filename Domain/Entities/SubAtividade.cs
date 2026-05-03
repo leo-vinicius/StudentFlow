@@ -15,6 +15,8 @@ public class SubAtividade
     public DateTime DataCriacao { get; private set; }
     public DateTime? DataConclusao { get; private set; }
 
+    private SubAtividade() { }
+
     private SubAtividade(Guid id, string titulo, string? descricao, int ordem)
     {
         Id = id;
